@@ -1,0 +1,59 @@
+apiVersion: argoproj.io/v1alpha1
+
+kind: Application
+metadata:
+  name: keda-operator
+  namespace: argocd
+spec:
+  project: keda-operator
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: keda-operator
+  syncPolicy:
+    syncOptions:
+    - ServerSideApply=true
+    automated:
+      prune: true
+      selfHeal: true
+  source:
+    repoURL: https://github.com/kedacore/charts.git
+    path: keda
+    targetRevision: 2.16.0
+    helm:
+      values: |
+        image:
+          keda:
+            tag: ""
+
+        clusterName: customer-prod-main-eks
+
+        crds:
+          install: true
+
+        operator:
+          name: keda-operator
+
+        serviceAccount:
+          operator:
+            create: true
+            name: keda-operator
+            annotations: {
+              "eks.amazonaws.com/role-arn": "arn:aws:iam::248189927682:role/keda-operator"
+            }
+          metricServer:
+            create: true
+            name: keda-metrics-server
+            annotations: {
+              "eks.amazonaws.com/role-arn": "arn:aws:iam::248189927682:role/keda-operator"
+            }
+          
+        podIdentity:
+          aws:
+            irsa:
+              enabled: true
+              roleArn: "arn:aws:iam::248189927682:role/keda-operator"
+        
+        tolerations:
+          - key: "CriticalAddonsOnly"
+            operator: "Exists"
+        

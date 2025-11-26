@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: argocd-external
+  namespace: argocd
+spec:
+  ingressClassName: external-alb
+  rules:
+    - http:
+        paths:
+          - path: /first/ingress/path/alb/creation
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: argocd-server
+                port:
+                  number: 80

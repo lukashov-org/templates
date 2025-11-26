@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: load-balancers
+  namespace: argocd
+spec:
+  project: load-balancers
+  source:
+    repoURL: https://github.com/2bcloud-io/customer-argocd
+    path: prod/system/load-balancers
+    targetRevision: HEAD
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: 'argocd'
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

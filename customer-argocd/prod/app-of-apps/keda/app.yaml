@@ -1,0 +1,18 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: keda
+  namespace: argocd
+spec:
+  project: keda-operator
+  source:
+    repoURL: https://github.com/2bcloud-io/customer-argocd
+    path: prod/system/keda
+    targetRevision: HEAD
+  destination:
+    server: 'https://kubernetes.default.svc'
+    namespace: 'argocd'
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

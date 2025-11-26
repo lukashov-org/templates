@@ -1,0 +1,28 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cloudwatch-metrics
+  namespace: argocd
+spec:
+  project: monitoring
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cloudwatch-metrics
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+  source:
+    repoURL: https://github.com/aws/eks-charts.git
+    path: stable/aws-cloudwatch-metrics
+    targetRevision: HEAD
+    helm:
+      values: |
+        clusterName: customer-prod-main-eks
+        image:
+          repository: amazon/cloudwatch-agent
+          tag: 1.300053.0b1046
+        tolerations:
+          - key: "CriticalAddonsOnly"
+            operator: "Exists"
+        hostNetwork: true

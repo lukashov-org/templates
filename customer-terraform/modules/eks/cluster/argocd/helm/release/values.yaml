@@ -1,0 +1,201 @@
+argo-cd:
+  global:
+    image:
+      tag: v2.12.0
+    tolerations:
+      - key: "CriticalAddonsOnly"
+        operator: "Exists"
+
+  crds:
+    install: false
+
+  notifications:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256M
+      limits:
+        cpu: 100m
+        memory: 256M
+    logLevel: error
+    tolerations:
+      - key: "CriticalAddonsOnly"
+        operator: "Exists"
+
+  redis:
+    tolerations:
+      - key: "CriticalAddonsOnly"
+        operator: "Exists"
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256M
+      limits:
+        cpu: 100m
+        memory: 256M
+
+  applicationSet:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 256M
+      limits:
+        cpu: 100m
+        memory: 256M
+    enabled: true
+    replicaCount: 1
+    tolerations:
+      - key: "CriticalAddonsOnly"
+        operator: "Exists"
+
+  controller:
+    name: application-controller
+    replicas: 2
+    enableStatefulSet: true
+    args:
+      statusProcessors: "20"
+      operationProcessors: "10"
+      appResyncPeriod: "180"
+      selfHealTimeout: "5"
+      repoServerTimeoutSeconds: "60"
+    logFormat: text
+    logLevel: error
+    resources:
+      limits:
+        cpu: 1000m
+        memory: 1024Mi
+      requests:
+        cpu: 500m
+        memory: 512Mi
+    serviceAccount:
+      create: true
+      name: argocd-application-controller
+      automountServiceAccountToken: true
+    metrics:
+      enabled: false
+      serviceMonitor:
+        enabled: false
+      rules:
+        enabled: false
+        spec: []
+    clusterAdminAccess:
+      enabled: true
+    clusterRoleRules:
+      enabled: false
+      rules: []
+    extraContainers: []
+    tolerations:
+      - key: "CriticalAddonsOnly"
+        operator: "Exists"
+
+  dex:
+    resources:
+      limits:
+        cpu: 100m
+        memory: 256Mi
+      requests:
+        cpu: 50m
+        memory: 105Mi
+    tolerations:
+      - key: "CriticalAddonsOnly"
+        operator: "Exists"
+
+  redis-ha:
+    redis:
+      resources:
+        requests:
+          cpu: 64m
+          memory: 128M
+        limits:
+          cpu: 128m
+          memory: 256M
+    sentinel:
+      resources:
+        requests:
+          cpu: 11m
+          memory: 35M
+        limits:
+          cpu: 11m
+          memory: 35M
+    enabled: true
+    exporter:
+      enabled: false
+    haproxy:
+      resources:
+        requests:
+          cpu: 25m
+          memory: 184M
+        limits:
+          cpu: 50m
+          memory: 184M
+      enabled: true
+      metrics:
+        enabled: false
+    persistentVolume:
+      enabled: true
+      storageClass: gp3
+      accessMode: ["ReadWriteOnce"]
+      size: 50G
+    tolerations:
+      - key: "CriticalAddonsOnly"
+        operator: "Exists"
+
+  repoServer:
+    logLevel: error
+    autoscaling:
+      enabled: true
+      maxReplicas: 2
+      minReplicas: 1
+      targetCPUUtilizationPercentage: 80
+      targetMemoryUtilizationPercentage: 80
+    metrics:
+      enabled: false
+      serviceMonitor:
+        enabled: false
+    replicas: 2
+    resources:
+      requests:
+        cpu: 128m
+        memory: 512M
+      limits:
+        cpu: 256m
+        memory: 1024M
+    tolerations:
+      - key: "CriticalAddonsOnly"
+        operator: "Exists"
+
+  server:
+    logLevel: error
+    autoscaling:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 2
+      targetCPUUtilizationPercentage: 70
+      targetMemoryUtilizationPercentage: 70
+    clusterAdminAccess:
+      enabled: true
+    metrics:
+      enabled: false
+      serviceMonitor:
+        enabled: false
+    configEnabled: false
+    rbacConfigCreate: true
+    extraArgs:
+      - --insecure
+    resources:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 100m
+        memory: 128Mi
+    tolerations:
+      - key: "CriticalAddonsOnly"
+        operator: "Exists"
+
+repositories:
+  charts_repo_url: PLACE_HOLDER
+  argocd_repo_url: PLACE_HOLDER
+  argocd_repo_path: PLACE_HOLDER
+  git_username: PLACE_HOLDER
+  git_token: PLACE_HOLDER

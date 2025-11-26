@@ -1,0 +1,9 @@
+apiVersion: eks.amazonaws.com/v1
+kind: IngressClassParams
+metadata:
+  name: internal-alb
+spec:
+  scheme: internal
+  group:
+    name: internal-alb
+

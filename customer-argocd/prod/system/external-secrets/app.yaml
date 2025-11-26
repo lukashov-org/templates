@@ -1,0 +1,48 @@
+apiVersion: argoproj.io/v1alpha1
+
+kind: Application
+metadata:
+  name: external-secrets
+  namespace: argocd
+spec:
+  project: external-secrets-operator
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: external-secrets
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+  source:
+    repoURL: https://github.com/external-secrets/external-secrets.git
+    path: deploy/charts/external-secrets
+    targetRevision: main
+    helm:
+      values: |
+        global:
+          tolerations:
+            - key: "CriticalAddonsOnly"
+              operator: "Exists"
+        image:
+          tag: ""
+        installCRDs: true
+        crds:
+          createClusterExternalSecret: true
+          createClusterSecretStore: true
+          createClusterGenerator: true
+          createPushSecret: true
+          annotations: {}
+          conversion:
+            enabled: true
+        nameOverride: "external-secrets"
+        fullnameOverride: "external-secrets"
+        namespaceOverride: "external-secrets"
+        log:
+          level: info
+          timeEncoding: epoch
+        serviceAccount:
+          create: true
+          annotations: {
+            "eks.amazonaws.com/role-arn": "arn:aws:iam::248189927682:role/external-secrets"
+          }
+          name: "external-secrets"

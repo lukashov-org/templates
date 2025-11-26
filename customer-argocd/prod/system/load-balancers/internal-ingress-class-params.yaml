@@ -1,0 +1,9 @@
+apiVersion: eks.amazonaws.com/v1
+kind: IngressClassParams
+metadata:
+  name: external-alb
+spec:
+  scheme: internet-facing
+  group:
+    name: external-alb
+  
